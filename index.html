@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Control</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="sweetalert-helpers.js"></script>
+
+    <script src="auth.js"></script>
+</head>
+<body>
+ 
+<div class="container">
+
+    <div class="header">
+        <h1>📋 Job Control Information</h1>
+        <a href="JobControl.html" class="btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            กลับหน้า Job Control
+        </a>
+
+        <a href="#" class="btn btn-secondary" onclick="jcLogout(); return false;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            ออกจากระบบ
+        </a>
+    </div>
+
+    <!-- ตารางประเภทงาน -->
+    <div class="card">
+
+        <h2>ประเภทงาน</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ประเภทงาน</th>
+                    <th>ตัวย่อ Job</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr><td>Training</td><td>TR</td></tr>
+                <tr><td>Training & Testing</td><td>TT</td></tr>
+                <tr><td>Testing</td><td>TE</td></tr>
+                <tr><td>Bidding</td><td>TB</td></tr>
+                <tr><td>Other Service</td><td>SC</td></tr>
+                <tr><td>English Test</td><td>EL</td></tr>
+                <tr><td>SketchUp License</td><td>TS</td></tr>
+                <tr><td>Campus Agreement</td><td>CA</td></tr>
+                <tr><td>ระบบซอฟต์แวร์ - Keystone</td><td>TK</td></tr>
+                <tr><td>Penetration Testing</td><td>PT</td></tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ตารางพนักงาน -->
+
+    <div class="card">
+
+        <h2>ข้อมูลพนักงาน</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ชื่อพนักงาน</th>
+                    <th>เลขพนักงาน</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr><td>ณัฐกานต์ หลูสุข</td><td>1</td></tr>
+                <tr><td>กฤษดา บุญสาม</td><td>2</td></tr>
+                <tr><td>ศักดิ์ชัย ไพฑูรย์เจริญ</td><td>3</td></tr>
+                <tr><td>มนัส สิริศิริ</td><td>4</td></tr>
+                <tr><td>นิพนธ์ ขันใจ</td><td>5</td></tr>
+                <tr><td>ว่าง</td><td>6</td></tr>
+                <tr><td>ว่าง</td><td>7</td></tr>
+                <tr><td>สุริญญา บางบุญศรี</td><td>8</td></tr>
+                <tr><td>โอปนาถ เยี่ยมบุญ</td><td>9</td></tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+jcRequireLogin();
+</script>
+
+</body>
+</html>

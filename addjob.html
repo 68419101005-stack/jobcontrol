@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เพิ่มข้อมูล Job</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="addjob.css">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="sweetalert-helpers.js"></script>
+
+    <script src="auth.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<div class="header">
+
+<div class="icon">
+<i class="fa-solid fa-folder-plus"></i>
+</div>
+
+<h1>เพิ่มข้อมูล Job</h1>
+
+<p>กรอกข้อมูลลูกค้าและรายละเอียดของงาน</p>
+
+</div>
+
+<form id="addJobForm">
+
+<div class="form-group">
+
+<label>
+<i class="fa-solid fa-building"></i>
+Customer Name
+</label>
+
+<input
+type="text"
+name="customer"
+id="customer"
+placeholder="กรอกชื่อลูกค้า"
+required>
+
+</div>
+
+<div class="form-group">
+
+<label>
+<i class="fa-solid fa-calendar-days"></i>
+วันที่รับงาน
+</label>
+
+<input
+type="date"
+name="receive_date"
+id="receive_date"
+required>
+
+</div>
+
+<div class="form-group">
+
+<label>
+<i class="fa-solid fa-diagram-project"></i>
+ประเภทงาน (Project Name)
+</label>
+
+<select name="job_type" id="job_type" required>
+    <option value="">เลือกประเภทงาน</option>
+    <option value="TR">Training (TR)</option>
+    <option value="TT">Training &amp; Testing (TT)</option>
+    <option value="TE">Testing (TE)</option>
+    <option value="TB">Bidding (TB)</option>
+    <option value="SC">Other Service (SC)</option>
+    <option value="EL">English Test (EL)</option>
+    <option value="TS">SketchUp License (TS)</option>
+    <option value="CA">Campus Agreement (CA)</option>
+    <option value="TK">ระบบลงทะเบียน - Keystone (TK)</option>
+    <option value="PT">Penetration Testing (PT)</option>
+</select>
+
+</div>
+
+<div class="form-group">
+
+<label>
+<i class="fa-solid fa-align-left"></i>
+รายละเอียดงาน
+</label>
+
+<textarea
+name="detail"
+id="detail"
+rows="4"
+placeholder="กรอกรายละเอียดของงาน (ถ้ามี)"></textarea>
+
+</div>
+
+<div class="button-group">
+
+<button class="save-btn" type="submit">
+
+<i class="fa-solid fa-floppy-disk"></i>
+
+บันทึกข้อมูล
+
+</button>
+
+<a href="index.html" class="back-btn">
+
+<i class="fa-solid fa-arrow-left"></i>
+
+กลับหน้าหลัก
+
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<script>
+jcRequireLogin();
+
+// ผู้ใช้ที่ล็อกอินอยู่ตอนนี้ (ใช้บันทึกว่าใครเป็นคนเปิดงานนี้)
+const me = jcCurrentUser();
+
+// ชื่อประเภทงานเต็มที่จะเก็บลงคอลัมน์ project (ต้องตรงกับข้อมูลเดิมในตาราง jobs)
+const PROJECT_NAME_MAP = {
+    TR: "Training",
+    TT: "Training & Testing",
+    TE: "Testing",
+    TB: "Bidding",
+    SC: "Other Service",
+    EL: "English Test",
+    TS: "SketchUp License",
+    CA: "Campus Agreement",
+    TK: "ระบบลงทะเบียน - Keystone",
+    PT: "Penetration Testing"
+};
+
+// สร้างเลขที่ Job รูปแบบ PREFIX-YYNNN เช่น TT-69001 (YY = 2 หลักท้ายปี พ.ศ., NNN = ลำดับของประเภทนั้นในปีนั้น)
+async function generateJobNo(prefix) {
+    const now = new Date();
+    const beYear = (now.getFullYear() + 543) % 100;
+    const yy = String(beYear).padStart(2, "0");
+
+    const { count, error } = await supabaseClient
+        .from("jobs")
+        .select("*", { count: "exact", head: true })
+        .like("job_no", `${prefix}-${yy}%`);
+
+    if (error) throw error;
+
+    const seq = String((count || 0) + 1).padStart(3, "0");
+    return `${prefix}-${yy}${seq}`;
+}
+
+document.getElementById("addJobForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const customer = document.getElementById("customer").value.trim();
+    const receive_date = document.getElementById("receive_date").value;
+    const job_type = document.getElementById("job_type").value;
+    const detail = document.getElementById("detail").value.trim();
+
+    if (job_type === "") {
+        jcAlertWarning("กรุณาเลือกประเภทงาน");
+        return;
+    }
+
+    const submitBtn = e.target.querySelector(".save-btn");
+    submitBtn.disabled = true;
+
+    try {
+        const job_no = await generateJobNo(job_type);
+        const project = PROJECT_NAME_MAP[job_type] || job_type;
+
+        const { error } = await supabaseClient
+            .from("jobs")
+            .insert({
+                job_no: job_no,
+                customer: customer,
+                receive_date: receive_date,
+                project: project,
+                detail: detail,
+                created_by_name: me ? me.fullname : null,
+                created_by_position: me ? me.position : null
+            });
+
+        if (error) {
+            await jcAlertError(error.message, "บันทึกข้อมูลไม่สำเร็จ");
+            return;
+        }
+
+        await jcAlertSuccess("เลขที่ Job: " + job_no, "บันทึกข้อมูลสำเร็จ");
+        window.location = "JobControl.html";
+    } catch (err) {
+        await jcAlertError("", "เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+        console.error(err);
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

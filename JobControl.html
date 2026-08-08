@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Control System</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="JobControl.css">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="sweetalert-helpers.js"></script>
+
+    <script src="auth.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+    <div>
+        <h1><i class="fa-solid fa-briefcase"></i> JOB CONTROL SYSTEM</h1>
+        <p>ระบบจัดการและติดตามงาน</p>
+    </div>
+
+    <div class="header-actions" style="display:flex; gap:10px;">
+        <a href="index.html" class="btn btn-secondary">
+            <i class="fa-solid fa-list"></i>
+            ข้อมูลระบบ
+        </a>
+
+        <a href="addjob.html" class="btn">
+            <i class="fa-solid fa-plus"></i>
+            เพิ่มข้อมูล
+        </a>
+
+        <a href="#" id="manageAccountsBtn" class="btn btn-admin" style="display:none;" onclick="openAccountModal(); return false;">
+            <i class="fa-solid fa-users-gear"></i>
+            จัดการบัญชี
+        </a>
+
+        <a href="#" class="btn btn-secondary" onclick="jcLogout(); return false;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            ออกจากระบบ
+        </a>
+    </div>
+
+</div>
+
+    <div id="adminDashboard" class="dashboard-bar" style="display:none;">
+        <div class="stat-card">
+            <i class="fa-solid fa-briefcase"></i>
+            <div>
+                <div class="stat-number" id="statTotalJobs">-</div>
+                <div class="stat-label">งานทั้งหมด</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-layer-group"></i>
+            <div>
+                <div class="stat-number" id="statTotalTypes">-</div>
+                <div class="stat-label">ประเภทงาน</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-users"></i>
+            <div>
+                <div class="stat-number" id="statTotalUsers">-</div>
+                <div class="stat-label">บัญชีผู้ใช้</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-field">
+            <i class="fa-solid fa-filter"></i>
+            <select id="typeFilter">
+                <option value="">ทุกประเภทงาน</option>
+            </select>
+        </div>
+        <div class="filter-field filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchBox" placeholder="ค้นหา Job No. หรือ Customer...">
+        </div>
+    </div>
+
+    <div id="jobGroups">
+        <div class="empty-state"><div class="spinner"></div>กำลังโหลดข้อมูล...</div>
+    </div>
+
+</div>
+
+<!-- Modal จัดการบัญชี (เฉพาะ admin) -->
+<div id="accountModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-users-gear"></i> จัดการบัญชีผู้ใช้</h2>
+            <button type="button" class="modal-close" onclick="closeAccountModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="accountList">
+            <div class="empty-state"><div class="spinner"></div>กำลังโหลดข้อมูล...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal รายละเอียดงาน -->
+<div id="jobDetailModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2><i class="fa-solid fa-circle-info"></i> รายละเอียดงาน</h2>
+            <button type="button" class="modal-close" onclick="closeJobDetailModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="jobDetailBody"></div>
+    </div>
+</div>
+
+<script>
+jcRequireLogin();
+
+const me = jcCurrentUser();
+const isAdmin = jcIsAdmin();
+
+let allJobs = [];
+
+const typeFilter = document.getElementById("typeFilter");
+const searchBox = document.getElementById("searchBox");
+const container = document.getElementById("jobGroups");
+
+if (isAdmin) {
+    document.getElementById("manageAccountsBtn").style.display = "inline-flex";
+    document.getElementById("adminDashboard").style.display = "flex";
+}
+
+async function loadJobs() {
+    const { data: jobs, error } = await supabaseClient
+        .from("jobs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>โหลดข้อมูลไม่สำเร็จ: ${error.message || ""}</div>`;
+        return;
+    }
+
+    allJobs = jobs || [];
+
+    // เติมตัวเลือกในดรอปดาวน์ประเภทงานจากข้อมูลจริงที่โหลดมา
+    typeFilter.querySelectorAll("option:not(:first-child)").forEach(o => o.remove());
+    const types = [...new Set(allJobs.map(job => job.project || "ไม่ระบุประเภท"))].sort();
+    types.forEach(type => {
+        const opt = document.createElement("option");
+        opt.value = type;
+        opt.textContent = type;
+        typeFilter.appendChild(opt);
+    });
+
+    if (isAdmin) {
+        document.getElementById("statTotalJobs").textContent = allJobs.length;
+        document.getElementById("statTotalTypes").textContent = types.length;
+        loadUserCount();
+    }
+
+    renderJobs();
+}
+
+async function loadUserCount() {
+    const { count, error } = await supabaseClient
+        .from("users")
+        .select("*", { count: "exact", head: true });
+
+    document.getElementById("statTotalUsers").textContent = error ? "-" : (count ?? 0);
+}
+
+function renderJobs() {
+    container.innerHTML = "";
+
+    if (allJobs.length === 0) {
+        container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i>ยังไม่มีข้อมูล Job</div>`;
+        return;
+    }
+
+    const selectedType = typeFilter.value;
+    const keyword = searchBox.value.trim().toLowerCase();
+
+    const filtered = allJobs.filter(job => {
+        const type = job.project || "ไม่ระบุประเภท";
+        if (selectedType && type !== selectedType) return false;
+        if (keyword) {
+            const jobNo = (job.job_no ?? "").toString().toLowerCase();
+            const customer = (job.customer ?? "").toString().toLowerCase();
+            if (!jobNo.includes(keyword) && !customer.includes(keyword)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i>ไม่พบข้อมูลที่ตรงกับเงื่อนไข</div>`;
+        return;
+    }
+
+    // จัดกลุ่มตามประเภทงาน (field "project" ที่มาจากตอนเลือกประเภทงานตอนเพิ่ม Job)
+    const groups = {};
+    filtered.forEach(job => {
+        const type = job.project || "ไม่ระบุประเภท";
+        if (!groups[type]) groups[type] = [];
+        groups[type].push(job);
+    });
+
+    // เรียงชื่อกลุ่มตามตัวอักษร
+    Object.keys(groups).sort().forEach((type, i) => {
+        const rows = groups[type];
+        const delay = (i * 0.06).toFixed(2) + "s";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "group-title";
+        titleDiv.style.animationDelay = delay;
+        titleDiv.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${type} <span class="count">${rows.length} งาน</span>`;
+        container.appendChild(titleDiv);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.animationDelay = delay;
+
+        const table = document.createElement("table");
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Job No.</th>
+                    <th>Customer</th>
+                    <th>Receive Date</th>
+                    <th></th>
+                    ${isAdmin ? "<th></th>" : ""}
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+        rows.forEach(job => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${job.job_no ?? ""}</td>
+                <td>${job.customer ?? ""}</td>
+                <td>${job.receive_date ?? ""}</td>
+                <td class="job-detail"></td>
+                ${isAdmin ? '<td class="job-action"></td>' : ""}
+            `;
+
+            const detailTd = tr.querySelector(".job-detail");
+            const detailBtn = document.createElement("button");
+            detailBtn.type = "button";
+            detailBtn.className = "row-detail-btn";
+            detailBtn.innerHTML = `<i class="fa-solid fa-circle-info"></i> รายละเอียด`;
+            detailBtn.onclick = () => openJobDetail(job);
+            detailTd.appendChild(detailBtn);
+
+            if (isAdmin) {
+                const actionTd = tr.querySelector(".job-action");
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "row-delete-btn";
+                delBtn.innerHTML = `<i class="fa-solid fa-trash"></i> ลบ`;
+                delBtn.onclick = () => deleteJob(job.id, job.job_no);
+                actionTd.appendChild(delBtn);
+            }
+            tbody.appendChild(tr);
+        });
+
+        card.appendChild(table);
+        container.appendChild(card);
+    });
+}
+
+typeFilter.addEventListener("change", renderJobs);
+searchBox.addEventListener("input", renderJobs);
+
+// ---- Modal รายละเอียดงาน ----
+const jobDetailModal = document.getElementById("jobDetailModal");
+const jobDetailBody = document.getElementById("jobDetailBody");
+
+function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str ?? "";
+    return div.innerHTML;
+}
+
+function openJobDetail(job) {
+    const openerName = job.created_by_name ? escapeHtml(job.created_by_name) : "-";
+    const openerPosition = job.created_by_position ? escapeHtml(job.created_by_position) : "";
+    const detailText = job.detail && job.detail.trim() !== ""
+        ? escapeHtml(job.detail).replace(/\n/g, "<br>")
+        : "<span class=\"detail-empty\">- ไม่มีรายละเอียด -</span>";
+
+    jobDetailBody.innerHTML = `
+        <div class="detail-row">
+            <span class="detail-label">Job No.</span>
+            <span class="detail-value">${escapeHtml(job.job_no)}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">ประเภทงาน</span>
+            <span class="detail-value">${escapeHtml(job.project) || "-"}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Customer</span>
+            <span class="detail-value">${escapeHtml(job.customer) || "-"}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">วันที่รับงาน</span>
+            <span class="detail-value">${escapeHtml(job.receive_date) || "-"}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">ผู้เปิดงาน</span>
+            <span class="detail-value">${openerName}${openerPosition ? ` <span class="tag-position">${openerPosition}</span>` : ""}</span>
+        </div>
+        <div class="detail-row detail-row-block">
+            <span class="detail-label">รายละเอียดงาน</span>
+            <div class="detail-text">${detailText}</div>
+        </div>
+    `;
+
+    jobDetailModal.classList.add("open");
+}
+
+function closeJobDetailModal() {
+    jobDetailModal.classList.remove("open");
+}
+
+jobDetailModal.addEventListener("click", (e) => {
+    if (e.target === jobDetailModal) closeJobDetailModal();
+});
+
+loadJobs().catch(err => {
+    console.error(err);
+    container.innerHTML = `<div class="empty-state">เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์</div>`;
+});
+
+// ============================================
+// ระบบเฉพาะ admin: ลบงาน / จัดการบัญชีผู้ใช้
+// การลบจริงทำผ่าน RPC function ฝั่ง Supabase (delete_job_as_admin /
+// delete_user_as_admin) ที่เช็คสิทธิ์ admin ซ้ำอีกชั้นในฝั่งฐานข้อมูล
+// (ไม่ใช่แค่ซ่อนปุ่มฝั่งหน้าเว็บ) — ต้องรัน SQL ตั้งค่าฟังก์ชันนี้ก่อน
+// ดูคำแนะนำ SQL ที่แนบมาให้แยกต่างหาก
+// ============================================
+
+async function deleteJob(jobId, jobNo) {
+    if (!isAdmin) return;
+    const confirmed = await jcConfirm(
+        `ต้องการลบ Job "${jobNo || jobId}" ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้`,
+        "ยืนยันการลบงาน",
+        { icon: "warning", confirmText: "ลบ", danger: true }
+    );
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .rpc("delete_job_as_admin", { job_id: jobId, requester_id: me.id });
+
+    if (error) {
+        jcAlertError(error.message, "ลบไม่สำเร็จ");
+        return;
+    }
+
+    jcToastSuccess("ลบ Job สำเร็จ");
+    allJobs = allJobs.filter(j => j.id !== jobId);
+    if (isAdmin) document.getElementById("statTotalJobs").textContent = allJobs.length;
+    renderJobs();
+}
+
+// ---- Modal จัดการบัญชี ----
+const accountModal = document.getElementById("accountModal");
+const accountListEl = document.getElementById("accountList");
+
+function openAccountModal() {
+    if (!isAdmin) return;
+    accountModal.classList.add("open");
+    loadAccounts();
+}
+
+function closeAccountModal() {
+    accountModal.classList.remove("open");
+}
+
+async function loadAccounts() {
+    accountListEl.innerHTML = `<div class="empty-state"><div class="spinner"></div>กำลังโหลดข้อมูล...</div>`;
+
+    const { data: users, error } = await supabaseClient
+        .from("users")
+        .select("id, fullname, username, email, position")
+        .order("fullname", { ascending: true });
+
+    if (error) {
+        accountListEl.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i>โหลดข้อมูลไม่สำเร็จ: ${error.message || ""}</div>`;
+        return;
+    }
+
+    if (!users || users.length === 0) {
+        accountListEl.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i>ไม่พบบัญชีผู้ใช้</div>`;
+        return;
+    }
+
+    const table = document.createElement("table");
+    table.innerHTML = `
+        <thead>
+            <tr>
+                <th>ชื่อ-นามสกุล</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>ตำแหน่ง</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    `;
+    const tbody = table.querySelector("tbody");
+
+    // ตำแหน่งที่แก้ไขได้ผ่านหน้านี้ — ตั้งใจไม่ใส่ "Admin" ในนี้
+    // เพื่อไม่ให้ admin คนหนึ่งเลื่อนคนอื่นขึ้นเป็น admin ได้ผ่าน UI
+    const EDITABLE_POSITIONS = ["Dev", "Sale"];
+
+    users.forEach(u => {
+        const tr = document.createElement("tr");
+        const isSelf = me && u.id === me.id;
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = u.fullname ?? "";
+        const userTd = document.createElement("td");
+        userTd.textContent = u.username ?? "";
+        const emailTd = document.createElement("td");
+        emailTd.textContent = u.email ?? "";
+        const posTd = document.createElement("td");
+        const actionTd = document.createElement("td");
+        actionTd.className = "account-action";
+
+        if (isSelf) {
+            // ห้ามแก้ตำแหน่งหรือลบบัญชีตัวเองผ่านหน้านี้
+            posTd.textContent = u.position ?? "";
+            actionTd.innerHTML = `<span class="tag-self">คุณ</span>`;
+        } else {
+            const select = document.createElement("select");
+            select.className = "position-select";
+
+            // ถ้าปัจจุบันเป็น Admin อยู่แล้ว ใส่ตัวเลือก Admin แบบ
+            // disabled ไว้ให้เห็นสถานะเดิม แต่เลือกกลับไม่ได้ถ้าเปลี่ยนออกแล้ว
+            if (u.position === "Admin") {
+                const adminOpt = document.createElement("option");
+                adminOpt.value = "Admin";
+                adminOpt.textContent = "Admin";
+                adminOpt.disabled = true;
+                adminOpt.selected = true;
+                select.appendChild(adminOpt);
+            }
+
+            EDITABLE_POSITIONS.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p;
+                opt.textContent = p;
+                if (u.position === p) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            const previousValue = u.position;
+            select.addEventListener("change", async () => {
+                const newValue = select.value;
+                const confirmed = await jcConfirm(
+                    `เปลี่ยนตำแหน่งของ "${u.fullname || u.username}" เป็น "${newValue}" ใช่หรือไม่?`,
+                    "ยืนยันการเปลี่ยนตำแหน่ง"
+                );
+                if (!confirmed) {
+                    select.value = previousValue;
+                    return;
+                }
+                updateUserPosition(u.id, newValue, select, previousValue);
+            });
+
+            posTd.appendChild(select);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "row-delete-btn";
+            delBtn.innerHTML = `<i class="fa-solid fa-trash"></i> ลบ`;
+            delBtn.onclick = () => deleteAccount(u.id, u.fullname || u.username);
+            actionTd.appendChild(delBtn);
+        }
+
+        tr.appendChild(nameTd);
+        tr.appendChild(userTd);
+        tr.appendChild(emailTd);
+        tr.appendChild(posTd);
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
+    });
+
+    accountListEl.innerHTML = "";
+    accountListEl.appendChild(table);
+}
+
+async function updateUserPosition(userId, newPosition, selectEl, previousValue) {
+    if (!isAdmin) return;
+    selectEl.disabled = true;
+
+    const { error } = await supabaseClient
+        .rpc("update_user_position_as_admin", {
+            target_id: userId,
+            new_position: newPosition,
+            requester_id: me.id
+        });
+
+    selectEl.disabled = false;
+
+    if (error) {
+        jcAlertError(error.message, "เปลี่ยนตำแหน่งไม่สำเร็จ");
+        selectEl.value = previousValue;
+        return;
+    }
+
+    jcToastSuccess("เปลี่ยนตำแหน่งสำเร็จ");
+}
+
+async function deleteAccount(userId, label) {
+    if (!isAdmin) return;
+    const confirmed = await jcConfirm(
+        `ต้องการลบบัญชี "${label}" ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้`,
+        "ยืนยันการลบบัญชี",
+        { icon: "warning", confirmText: "ลบ", danger: true }
+    );
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .rpc("delete_user_as_admin", { target_id: userId, requester_id: me.id });
+
+    if (error) {
+        jcAlertError(error.message, "ลบไม่สำเร็จ");
+        return;
+    }
+
+    jcToastSuccess("ลบบัญชีสำเร็จ");
+    loadAccounts();
+    if (isAdmin) loadUserCount();
+}
+
+accountModal.addEventListener("click", (e) => {
+    if (e.target === accountModal) closeAccountModal();
+});
+</script>
+
+</body>
+</html>

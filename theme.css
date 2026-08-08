@@ -1,0 +1,326 @@
+/* ===========================================================
+   THEME — Job Control System
+   Shared design tokens + simple, consistent animations.
+   Included on every page so the whole system feels like one
+   product instead of five separate ones.
+=========================================================== */
+
+:root{
+    /* Brand */
+    --brand-50:  #eef3fb;
+    --brand-100: #dbeafe;
+    --brand-500: #2563eb;
+    --brand-600: #1d4ed8;
+    --brand-700: #1e40af;
+    --brand-900: #1e3a8a;
+
+    --navy-700:  #1e3c72;
+    --navy-900:  #14264a;
+
+    --ink:       #1e3a8a;
+    --muted:     #6b7280;
+    --border:    #e2e8f0;
+
+    --surface:   #ffffff;
+    --bg:        var(--brand-50);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+
+    --shadow-sm: 0 5px 15px rgba(30,58,138,.10);
+    --shadow-md: 0 15px 35px rgba(30,58,138,.10);
+    --shadow-lg: 0 20px 45px rgba(30,58,138,.20);
+
+    --ease: cubic-bezier(.4,0,.2,1);
+}
+
+/* ===========================================================
+   Shared app shell — used by index.html & JobControl.html so
+   both pages render the exact same layout, header and table.
+=========================================================== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Prompt',sans-serif;
+}
+
+body{
+    background: var(--bg);
+    min-height:100vh;
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:40px auto;
+    animation: rise-in .5s var(--ease) both;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+}
+
+.header h1{
+    color: var(--ink);
+    font-size:32px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.header p{
+    color: var(--muted);
+    margin-top:5px;
+}
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: var(--brand-500);
+    color:#fff;
+    text-decoration:none;
+    padding:14px 25px;
+    border-radius: var(--radius-sm);
+    font-size:16px;
+    border:none;
+    cursor:pointer;
+    transition: transform .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease);
+    box-shadow: 0 5px 15px rgba(37,99,235,.3);
+}
+
+.btn:hover{
+    background: var(--brand-600);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(37,99,235,.35);
+}
+
+.btn:active{
+    transform: translateY(0);
+}
+
+.btn-secondary{
+    background: #64748b;
+    box-shadow: 0 5px 15px rgba(100,116,139,.3);
+}
+
+.btn-secondary:hover{
+    background: #475569;
+    box-shadow: 0 10px 22px rgba(71,85,105,.35);
+}
+
+.card{
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding:28px;
+    box-shadow: var(--shadow-md);
+    margin-bottom:26px;
+    animation: rise-in .55s var(--ease) both;
+    transition: box-shadow .3s var(--ease), transform .3s var(--ease);
+}
+
+.card:hover{
+    box-shadow: 0 20px 40px rgba(30,58,138,.14);
+    transform: translateY(-2px);
+}
+
+.card h2{
+    color: var(--ink);
+    margin-bottom:18px;
+    font-size:22px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background: var(--surface);
+}
+
+thead{
+    background: var(--brand-500);
+}
+
+thead th{
+    color:#fff;
+    padding:15px;
+    font-size:16px;
+    text-align:left;
+}
+
+tbody td{
+    padding:14px 15px;
+    border-bottom:1px solid var(--border);
+}
+
+tbody tr{
+    transition: background .2s var(--ease);
+}
+
+tbody tr:nth-child(even){
+    background: #f8fafc;
+}
+
+tbody tr:hover{
+    background: var(--brand-100);
+}
+
+@media(max-width:768px){
+    .container{
+        width:100%;
+        margin:20px auto;
+        padding:0 16px;
+    }
+    .header{
+        flex-direction:column;
+        align-items:flex-start;
+        text-align:left;
+        gap:14px;
+    }
+    .header h1{
+        font-size:24px;
+    }
+    .header > div[style],
+    .header-actions{
+        width:100%;
+        flex-wrap:wrap !important;
+    }
+    .header > div[style] .btn,
+    .header-actions .btn{
+        flex:1 1 calc(50% - 5px);
+        width:auto;
+        justify-content:center;
+        padding:12px 14px;
+        font-size:14px;
+        white-space:nowrap;
+    }
+    .header > a.btn{
+        width:100%;
+        justify-content:center;
+    }
+    .card{
+        padding:18px;
+    }
+    table{
+        font-size:14px;
+    }
+    thead th{
+        padding:12px 10px;
+    }
+    tbody td{
+        padding:11px 10px;
+    }
+}
+
+@media(max-width:420px){
+    .header > div[style] .btn,
+    .header-actions .btn{
+        flex:1 1 100%;
+    }
+}
+
+/* ===========================
+   Base polish (applies everywhere)
+=========================== */
+*{
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-500) transparent;
+}
+*::-webkit-scrollbar{ height:8px; width:8px; }
+*::-webkit-scrollbar-thumb{ background:var(--brand-500); border-radius:20px; }
+*::-webkit-scrollbar-track{ background:transparent; }
+
+a, button, .btn, input, select, textarea{
+    -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible{
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+}
+
+/* Page fade-in so every page arrives the same soft way */
+body{
+    animation: page-in .5s var(--ease) both;
+}
+
+@keyframes page-in{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+/* ===========================
+   Reusable motion utilities
+=========================== */
+@keyframes rise-in{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+@keyframes pop-in{
+    from{ opacity:0; transform:scale(.94); }
+    to{ opacity:1; transform:scale(1); }
+}
+
+@keyframes float-y{
+    0%, 100%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+}
+
+@keyframes spin{
+    to{ transform:rotate(360deg); }
+}
+
+@keyframes pulse-ring{
+    0%{ box-shadow:0 0 0 0 rgba(37,99,235,.35); }
+    100%{ box-shadow:0 0 0 14px rgba(37,99,235,0); }
+}
+
+.rise-in{
+    animation: rise-in .55s var(--ease) both;
+}
+
+.pop-in{
+    animation: pop-in .45s var(--ease) both;
+}
+
+/* Stagger helper — pair with inline style="--d:1" etc, or nth-child below */
+.stagger > *{
+    opacity:0;
+    animation: rise-in .5s var(--ease) both;
+}
+.stagger > *:nth-child(1){ animation-delay:.03s; }
+.stagger > *:nth-child(2){ animation-delay:.08s; }
+.stagger > *:nth-child(3){ animation-delay:.13s; }
+.stagger > *:nth-child(4){ animation-delay:.18s; }
+.stagger > *:nth-child(5){ animation-delay:.23s; }
+.stagger > *:nth-child(6){ animation-delay:.28s; }
+.stagger > *:nth-child(7){ animation-delay:.33s; }
+.stagger > *:nth-child(8){ animation-delay:.38s; }
+.stagger > *:nth-child(n+9){ animation-delay:.42s; }
+
+/* Simple spinner for loading states */
+.spinner{
+    width:34px;
+    height:34px;
+    margin:0 auto 14px;
+    border-radius:50%;
+    border:3px solid var(--brand-100);
+    border-top-color: var(--brand-500);
+    animation: spin .8s linear infinite;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}

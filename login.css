@@ -1,0 +1,206 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Prompt',sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+
+}
+
+.background{
+
+    width:100%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:20px;
+
+    box-sizing:border-box;
+
+}
+
+.login-box{
+
+    width:400px;
+
+    max-width:100%;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    padding:40px;
+
+    text-align:center;
+
+    box-shadow:0 20px 40px rgba(0,0,0,.25);
+
+    animation: pop-in .5s cubic-bezier(.4,0,.2,1) both;
+
+}
+
+@media(max-width:480px){
+    .login-box{
+        padding:28px 22px;
+        border-radius:16px;
+    }
+    .logo{
+        width:72px;
+        height:72px;
+        font-size:32px;
+    }
+    h1{
+        font-size:22px;
+    }
+}
+
+.logo{
+
+    width:90px;
+
+    height:90px;
+
+    margin:auto;
+
+    border-radius:50%;
+
+    background:#2563eb;
+
+    color:#fff;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:40px;
+
+    margin-bottom:20px;
+
+    animation: float-y 3.5s ease-in-out infinite;
+
+}
+
+h1{
+
+    color:#1e3c72;
+
+    margin-bottom:5px;
+
+}
+
+p{
+
+    color:#777;
+
+    margin-bottom:30px;
+
+}
+
+.input-group{
+
+    display:flex;
+
+    align-items:center;
+
+    background:#f4f6fa;
+
+    margin-bottom:20px;
+
+    border-radius:10px;
+
+    padding:0 15px;
+
+    opacity:0;
+
+    animation: rise-in .45s cubic-bezier(.4,0,.2,1) both;
+
+}
+
+.input-group:nth-of-type(1){ animation-delay:.10s; }
+.input-group:nth-of-type(2){ animation-delay:.16s; }
+
+button{
+    opacity:0;
+    animation: rise-in .45s cubic-bezier(.4,0,.2,1) both;
+    animation-delay:.22s;
+}
+
+.input-group i{
+
+    color:#2563eb;
+
+}
+
+.input-group input{
+
+    width:100%;
+
+    padding:15px;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    font-size:15px;
+
+}
+
+button{
+
+    width:100%;
+
+    padding:15px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#2563eb;
+
+    color:white;
+
+    font-size:17px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+button:hover{
+
+    background:#1d4ed8;
+
+    transform:translateY(-2px);
+
+}
+
+.footer{
+
+    margin-top:25px;
+
+    color:#999;
+
+    font-size:13px;
+
+}

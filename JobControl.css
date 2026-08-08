@@ -1,0 +1,440 @@
+/* ===========================================================
+   JobControl.css
+   Page-specific styles for the main Job Control dashboard.
+   Shared shell (container/header/btn/card/table) now lives in
+   theme.css so this page matches the others exactly.
+=========================================================== */
+
+.filter-bar{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+}
+
+.filter-field{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: var(--surface, #fff);
+    border:1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-sm, 10px);
+    padding:12px 16px;
+    box-shadow: var(--shadow-sm, 0 5px 15px rgba(30,58,138,.10));
+    transition: box-shadow .25s var(--ease), border-color .25s var(--ease);
+}
+
+.filter-field:focus-within{
+    border-color: var(--brand-500, #2563eb);
+    box-shadow: 0 8px 20px rgba(37,99,235,.18);
+}
+
+.filter-field i{
+    color: var(--brand-500, #2563eb);
+    opacity:.8;
+}
+
+.filter-field select,
+.filter-field input{
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:15px;
+    font-family:'Prompt',sans-serif;
+    color: var(--ink, #1e3a8a);
+    min-width:180px;
+}
+
+.filter-search{
+    flex:1;
+    min-width:220px;
+}
+
+.filter-search input{
+    width:100%;
+}
+
+.group-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin: 34px 0 12px;
+    color: var(--ink, #1e3a8a);
+    font-size:20px;
+    opacity:0;
+    animation: rise-in .5s cubic-bezier(.4,0,.2,1) both;
+}
+
+.group-title .count{
+    background: var(--brand-500, #2563eb);
+    color:#fff;
+    font-size:13px;
+    padding:3px 10px;
+    border-radius:20px;
+}
+
+/* Dashboard สรุปยอด (เฉพาะ admin) */
+.dashboard-bar{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+}
+
+.stat-card{
+    flex:1;
+    min-width:180px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background: var(--surface, #fff);
+    border-radius: var(--radius-md, 16px);
+    padding:20px 22px;
+    box-shadow: var(--shadow-sm, 0 5px 15px rgba(30,58,138,.10));
+    animation: rise-in .5s var(--ease) both;
+}
+
+.stat-card i{
+    font-size:26px;
+    color: var(--brand-500, #2563eb);
+    background: var(--brand-50, #eef3fb);
+    width:52px;
+    height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius: var(--radius-sm, 10px);
+    flex-shrink:0;
+}
+
+.stat-number{
+    font-size:26px;
+    font-weight:600;
+    color: var(--ink, #1e3a8a);
+    line-height:1.2;
+}
+
+.stat-label{
+    font-size:14px;
+    color: var(--muted, #6b7280);
+}
+
+/* ปุ่มเฉพาะ admin */
+.btn-admin{
+    background: #7c3aed;
+    box-shadow: 0 5px 15px rgba(124,58,237,.3);
+}
+
+.btn-admin:hover{
+    background: #6d28d9;
+    box-shadow: 0 10px 22px rgba(109,40,217,.35);
+}
+
+/* ปุ่มลบแถว (ใช้ทั้งตาราง Job และตารางบัญชีผู้ใช้) */
+.job-action, .account-action{
+    text-align:right;
+    white-space:nowrap;
+}
+
+.row-delete-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#fee2e2;
+    color:#dc2626;
+    border:none;
+    border-radius: var(--radius-sm, 10px);
+    padding:8px 14px;
+    font-size:14px;
+    font-family:'Prompt',sans-serif;
+    cursor:pointer;
+    transition: background .2s var(--ease), transform .2s var(--ease);
+}
+
+.row-delete-btn:hover{
+    background:#fecaca;
+    transform: translateY(-1px);
+}
+
+.row-detail-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background: var(--brand-50, #eef3fb);
+    color: var(--brand-700, #1e40af);
+    border:none;
+    border-radius: var(--radius-sm, 10px);
+    padding:8px 14px;
+    font-size:14px;
+    font-family:'Prompt',sans-serif;
+    cursor:pointer;
+    transition: background .2s var(--ease), transform .2s var(--ease);
+}
+
+.row-detail-btn:hover{
+    background: var(--brand-100, #dbeafe);
+    transform: translateY(-1px);
+}
+
+/* เนื้อหาใน Modal รายละเอียดงาน */
+.detail-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+    padding:12px 0;
+    border-bottom:1px solid var(--border, #e2e8f0);
+}
+
+.detail-row:last-child{
+    border-bottom:none;
+}
+
+.detail-row-block{
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+}
+
+.detail-label{
+    color: var(--muted, #6b7280);
+    font-size:14px;
+    flex-shrink:0;
+}
+
+.detail-value{
+    color: var(--ink, #1e3a8a);
+    font-weight:500;
+    text-align:right;
+}
+
+.detail-text{
+    color: var(--ink, #1e3a8a);
+    background: var(--brand-50, #eef3fb);
+    border-radius: var(--radius-sm, 10px);
+    padding:14px 16px;
+    line-height:1.7;
+    white-space:normal;
+}
+
+.detail-empty{
+    color: var(--muted, #6b7280);
+    font-style:italic;
+}
+
+.tag-position{
+    display:inline-block;
+    background: var(--brand-100, #dbeafe);
+    color: var(--brand-700, #1e40af);
+    font-size:12px;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-left:4px;
+}
+
+.position-select{
+    border:1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-sm, 10px);
+    padding:8px 12px;
+    font-size:14px;
+    font-family:'Prompt',sans-serif;
+    color: var(--ink, #1e3a8a);
+    background: var(--surface, #fff);
+    cursor:pointer;
+    transition: border-color .2s var(--ease);
+}
+
+.position-select:hover,
+.position-select:focus{
+    border-color: var(--brand-500, #2563eb);
+    outline:none;
+}
+
+.position-select:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.tag-self{
+    display:inline-block;
+    background: var(--brand-100, #dbeafe);
+    color: var(--brand-700, #1e40af);
+    font-size:13px;
+    padding:5px 12px;
+    border-radius:20px;
+}
+
+/* ===========================================================
+   Modal จัดการบัญชี (เฉพาะ admin)
+=========================================================== */
+.modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background: rgba(20,38,74,.55);
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:1000;
+    animation: pop-in .25s var(--ease) both;
+}
+
+.modal-overlay.open{
+    display:flex;
+}
+
+.modal-box{
+    background: var(--surface, #fff);
+    border-radius: var(--radius-md, 16px);
+    width:100%;
+    max-width:700px;
+    max-height:80vh;
+    display:flex;
+    flex-direction:column;
+    box-shadow: var(--shadow-lg, 0 20px 45px rgba(30,58,138,.20));
+    animation: rise-in .3s var(--ease) both;
+}
+
+.modal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 26px;
+    border-bottom:1px solid var(--border, #e2e8f0);
+}
+
+.modal-header h2{
+    color: var(--ink, #1e3a8a);
+    font-size:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.modal-close{
+    background:transparent;
+    border:none;
+    font-size:18px;
+    color: var(--muted, #6b7280);
+    cursor:pointer;
+    padding:6px;
+    border-radius:8px;
+    transition: background .2s var(--ease), color .2s var(--ease);
+}
+
+.modal-close:hover{
+    background: var(--brand-100, #dbeafe);
+    color: var(--brand-700, #1e40af);
+}
+
+.modal-body{
+    padding:20px 26px 26px;
+    overflow-y:auto;
+}
+
+.modal-body table{
+    box-shadow:none;
+}
+
+/* ป้องกันตารางล้นจอในมือถือ ให้เลื่อนแนวนอนได้แทนที่จะบีบข้อความ */
+.card{
+    overflow-x:auto;
+}
+
+.modal-body{
+    overflow-x:auto;
+}
+
+@media(max-width:768px){
+    .filter-bar{
+        gap:10px;
+        margin-bottom:20px;
+    }
+    .filter-field{
+        padding:10px 14px;
+        flex:1 1 100%;
+    }
+    .filter-field select,
+    .filter-field input{
+        min-width:0;
+    }
+    .filter-search{
+        min-width:0;
+    }
+
+    .dashboard-bar{
+        gap:10px;
+        margin-bottom:20px;
+    }
+    .stat-card{
+        min-width:0;
+        flex:1 1 calc(50% - 5px);
+        padding:14px 16px;
+        gap:10px;
+    }
+    .stat-card i{
+        width:40px;
+        height:40px;
+        font-size:20px;
+    }
+    .stat-number{
+        font-size:20px;
+    }
+    .stat-label{
+        font-size:12px;
+    }
+
+    .group-title{
+        font-size:17px;
+        margin:24px 0 10px;
+    }
+
+    table{
+        min-width:520px;
+    }
+
+    .modal-body table{
+        min-width:480px;
+    }
+
+    .modal-header{
+        padding:16px 18px;
+    }
+    .modal-body{
+        padding:16px 18px 20px;
+    }
+    .modal-box{
+        max-height:85vh;
+    }
+
+    .row-detail-btn,
+    .row-delete-btn{
+        padding:7px 10px;
+        font-size:13px;
+        white-space:nowrap;
+    }
+
+    .detail-row{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:4px;
+    }
+    .detail-value{
+        text-align:left;
+    }
+}
+
+.empty-state{
+    text-align:center;
+    color:#888;
+    padding:50px 20px;
+    animation: pop-in .4s cubic-bezier(.4,0,.2,1) both;
+}
+
+.empty-state i{
+    display:block;
+    font-size:32px;
+    margin-bottom:12px;
+    color: var(--brand-500, #2563eb);
+    opacity:.6;
+}

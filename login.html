@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Control Login</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="login.css">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <!-- bcryptjs สำหรับตรวจสอบรหัสผ่านที่เข้ารหัสไว้ -->
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+    <script src="supabase-config.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="sweetalert-helpers.js"></script>
+
+    <script src="auth.js"></script>
+</head>
+<body>
+
+<div class="background">
+
+<div class="login-box">
+
+    <div class="logo">
+        <i class="fa-solid fa-briefcase"></i>
+    </div>
+
+    <h1>Job Control</h1>
+
+    <p>Login to your account</p>
+
+    <form id="loginForm">
+
+        <div class="input-group">
+
+            <i class="fa-solid fa-user"></i>
+
+            <input type="text"
+            id="username"
+            name="username"
+            placeholder="Username"
+            required>
+
+        </div>
+
+        <div class="input-group">
+
+            <i class="fa-solid fa-lock"></i>
+
+            <input type="password"
+            id="password"
+            name="password"
+            placeholder="Password"
+            required>
+
+        </div>
+
+        <button type="submit">
+
+            <i class="fa-solid fa-right-to-bracket"></i>
+
+            Login
+
+        </button>
+
+    </form>
+
+    <div class="footer">
+มีบัญชีหรือยัง ?
+
+<a href="register.html">สมัครสมาชิก</a>
+<br>
+        © 2026 Job Control System
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const submitBtn = e.target.querySelector("button[type=submit]");
+    submitBtn.disabled = true;
+
+    try {
+        const { data: user, error } = await supabaseClient
+            .from("users")
+            .select("*")
+            .eq("username", username)
+            .maybeSingle();
+
+        if (error) {
+            await jcAlertError(error.message, "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+            return;
+        }
+
+        if (!user) {
+            await jcAlertWarning("ไม่พบชื่อผู้ใช้นี้ในระบบ", "เข้าสู่ระบบไม่สำเร็จ");
+            return;
+        }
+
+        const passwordOk = dcodeIO.bcrypt.compareSync(password, user.password);
+        if (!passwordOk) {
+            await jcAlertWarning("รหัสผ่านไม่ถูกต้อง", "เข้าสู่ระบบไม่สำเร็จ");
+            return;
+        }
+
+        jcSetCurrentUser({
+            id: user.id,
+            fullname: user.fullname,
+            username: user.username,
+            position: user.position
+        });
+
+        await jcAlertSuccess("ยินดีต้อนรับ " + (user.fullname || user.username), "เข้าสู่ระบบสำเร็จ");
+        window.location = "JobControl.html";
+    } catch (err) {
+        await jcAlertError("", "เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+        console.error(err);
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>
